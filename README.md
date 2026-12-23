@@ -67,6 +67,16 @@ make spack-tool-asm
 
 Set `PHORK_DEBUG=1` to print what the stub is doing.
 
+## Screenshots
+
+Packing a SHELF program and running it, with `PHORK_DEBUG=1` showing what the stub does on the way in.
+
+![pack and run](screenshots/run.png)
+
+Inspecting and validating a packed file with `spack_tool`.
+
+![inspect and validate](screenshots/inspect.png)
+
 ## Building a SHELF binary
 
 Link as static PIE with the linker script in `test/static-pie.ld`.

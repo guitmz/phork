@@ -67,6 +67,19 @@ interp:
     cmp qword [pltrelType], DT_RELA
     jne unsupportedReloc                          ; a REL style PLT layout isn't something this loader knows how to apply
 
+    ; A corrupt dynamic section could point the relocation tables themselves
+    ; outside the mapped image, so bound both table ranges before we read them
+    mov rax, [relaAddr]
+    add rax, [relaSize]
+    jc unsupportedReloc
+    cmp rax, [imageSpanSize]
+    ja unsupportedReloc
+    mov rax, [jmprelAddr]
+    add rax, [jmprelSize]
+    jc unsupportedReloc
+    cmp rax, [imageSpanSize]
+    ja unsupportedReloc
+
     ; Pass 1: plain RELATIVE relocations.
     ;
     ; Write (base + addend) into (base + offset) and continue. Do this first so
@@ -88,6 +101,7 @@ interp:
         and eax, 0xffffffff
         cmp eax, R_X86_64_RELATIVE
         jne .nextRelaRelative
+        RELOC_BOUNDS [rsi + RELA.offset]
         mov rdi, [baseAddr]
         add rdi, [rsi + RELA.offset]               ; offset is a vaddr too, this is where the fixup actually lands at runtime
         mov rax, [baseAddr]
@@ -118,6 +132,7 @@ interp:
         and eax, 0xffffffff
         cmp eax, R_X86_64_RELATIVE                ; this table can carry RELATIVE entries too on some binaries, handled the same way
         jne .nextJmpRelRelative
+        RELOC_BOUNDS [rsi + RELA.offset]
         mov rdi, [baseAddr]
         add rdi, [rsi + RELA.offset]
         mov rax, [baseAddr]
@@ -149,6 +164,7 @@ interp:
         and eax, 0xffffffff
         cmp eax, R_X86_64_IRELATIVE
         jne .checkUnsupportedRela
+        RELOC_BOUNDS [rsi + RELA.offset]
         mov rdi, [baseAddr]
         add rdi, [rsi + RELA.offset]               ; same dest address math as the RELATIVE passes above
         mov rax, [baseAddr]
@@ -193,6 +209,7 @@ interp:
         and eax, 0xffffffff
         cmp eax, R_X86_64_IRELATIVE                ; PLT ifuncs get identical resolver treatment to the main table pass above
         jne .checkUnsupportedJmpRel
+        RELOC_BOUNDS [rsi + RELA.offset]
         mov rdi, [baseAddr]
         add rdi, [rsi + RELA.offset]               ; same destination math, now for a PLT slot
         mov rax, [baseAddr]
