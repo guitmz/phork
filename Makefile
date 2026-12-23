@@ -18,7 +18,7 @@ SHELF_ASM := /tmp/phork_input_asm
 COMMON_CFLAGS := -Wall -Wextra -fno-asynchronous-unwind-tables -fno-unwind-tables
 SHELF_LDFLAGS := -static-pie -Wl,--no-eh-frame-hdr -Wl,-T,$(TEST_DIR)/static-pie.ld
 
-.PHONY: all clean inspect inspect-pack validate-pack extract-pack run corrupt-tests pack-tool-asm spack-tool-asm FORCE
+.PHONY: all clean inspect inspect-pack validate-pack extract-pack run big-env-test corrupt-tests pack-tool-asm spack-tool-asm FORCE
 
 # FORCE is defined ahead of "all" below, and make's default goal is otherwise
 # the first target in the file. Without this, a bare "make" silently builds
@@ -104,6 +104,10 @@ run: $(PACK_TEST) $(PACK_TLS_ARGV) $(PACK_ASM)
 	$(call run_expect,$(PACK_TEST),7)
 	$(call run_expect,$(PACK_TLS_ARGV) alpha beta,7)
 	$(call run_expect,$(PACK_ASM),7)
+
+big-env-test: $(PACK_TEST)
+	$(call run_expect,env PHORK_BIGENV=$$(head -c 65536 /dev/zero | tr '\0' x) $(PACK_TEST),7)
+	@echo "phork big env test: ok"
 
 corrupt-tests: $(PACK_TEST) spack-tool-asm
 	@cp $(PACK_TEST) /tmp/phork_bad_truncated

@@ -649,26 +649,7 @@ debugWrite:
 debugPrintHexLine:
     cmp byte [debugEnabled], 0
     je .done
-    push rax
-    push rbx
-    push rcx
-    push rdx
-    push rsi
-    push rdi
-    push r8
-    push r11
-    ; writes the label text directly rather than calling debugWrite, since the enabled check already happened above
-    mov rdi, STDERR
-    mov rax, SYS_WRITE
-    syscall
-    pop r11
-    pop r8
-    pop rdi
-    pop rsi
-    pop rdx
-    pop rcx
-    pop rbx
-    pop rax
+    call debugWrite                              ; print the label, which leaves the value in rax for the hex part below
     push rax
     push rbx
     push rcx

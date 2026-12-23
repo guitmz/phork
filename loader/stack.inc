@@ -184,9 +184,8 @@ prepareStackImage:
     .countStringsDone:
     mov [totalStringBytes], rcx
     cmp rcx, STACK_STRING_SIZE
-    jg stackStorageTooSmall                       ; better to refuse outright than build a stack with truncated strings
-    mov rax, [stackAddr]
-    add rax, STACK_STORAGE_SIZE                   ; string storage sits right after the region reserved for pointer tables
+    ja stackStorageTooSmall                       ; better to refuse outright than build a stack with truncated strings
+    mov rax, [stackAddr]                          ; copied strings grow up from the base, tables grow down from the top
     mov [stringWritePtr], rax
     mov rax, [stackAddr]
     add rax, STACK_SIZE
